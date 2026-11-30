@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Lightweight pre-commit checks for this Scoop bucket.
+
+Only staged files are checked. Manifest URL/hash/schema validation and the
+full Pester suite stay in CI so commits remain fast.
+
+Enable with:
+    git config core.hooksPath .githooks
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+
+BINARY_SUFFIXES = {
+    ".7z",
+    ".dll",
+    ".exe",
+    ".gif",
+    ".ico",
+    ".jpeg",
+    ".jpg",
+    ".png",
+    ".zip",
+}
+
+
+def git(*args: str) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(["git", *args], check=False, capture_output=True)
+
+
+def staged_files() -> list[str]:
+    output = git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").stdout
+    return [path.decode("utf-8", "surrogateescape") for path in output.split(b"\0") if path]
+
+
+def staged_content(path: str) -> bytes:
+    return git("cat-file", "blob", f":{path}").stdout
+
+
+def main() -> int:
+    errors: list[str] = []
+
+    # Catch whitespace errors and conflict markers in the staged diff.
+    check = git("diff", "--cached", "--check")
+    if check.returncode != 0:
+        details = (check.stdout + check.stderr).decode("utf-8", "replace").strip()
+        errors.append("git diff --cached --check:\n" + details)
+
+    files = staged_files()
+    for path in files:
+        if path.lower().endswith(tuple(BINARY_SUFFIXES)):
+            continue
+
+        data = staged_content(path)
+
+        if not data:
+            errors.append(f"{path}: empty file")
+            continue
+        if data.startswith(b"\xef\xbb\xbf"):
+            errors.append(f"{path}: contains a UTF-8 BOM")
+        if not data.endswith(b"\n"):
+            errors.append(f"{path}: does not end with a newline")
+
+        if path.startswith("bucket/") and path.endswith(".json"):
+            try:
+                json.loads(data.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                errors.append(f"{path}: invalid JSON ({exc})")
+
+        if path.endswith(".md"):
+            text = data.decode("utf-8", "replace")
+            fences = sum(1 for line in text.splitlines() if line.lstrip().startswith("```"))
+            if fences % 2:
+                errors.append(f"{path}: unbalanced Markdown code fences")
+
+    if errors:
+        print("[pre-commit] Staged file checks failed:", file=sys.stderr)
+        for error in errors:
+            print(f"  - {error}", file=sys.stderr)
+        print("Fix the issues above, or use `git commit --no-verify` to bypass.", file=sys.stderr)
+        return 1
+
+    print(f"[pre-commit] Checked {len(files)} staged file(s).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

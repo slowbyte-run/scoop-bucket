@@ -38,6 +38,11 @@ jobs:
         with:
           modules-to-cache: BuildHelpers, Pester
           shell: ${{ matrix.shell }}
+      - name: Exclude local-only hooks from style checks
+        run: |
+          # .githooks must stay LF for shebang compatibility, while Scoop's
+          # file-style test requires CRLF. Hooks are not needed in CI.
+          Remove-Item '.\my_bucket\.githooks' -Recurse -Force -ErrorAction SilentlyContinue
       - name: Run tests
         run: |
           $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"

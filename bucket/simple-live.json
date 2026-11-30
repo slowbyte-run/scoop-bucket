@@ -1,0 +1,20 @@
+{
+    "version": "1.13.4",
+    "description": "Simple live streaming client supporting Bilibili, Douyu, Huya, Douyin and Kuaishou",
+    "homepage": "https://github.com/June6699/dart_simple_live",
+    "license": "GPL-3.0-only",
+    "url": "https://github.com/June6699/dart_simple_live/releases/download/v1.13.4/SimpleLive-Windows-v1.13.4.zip",
+    "hash": "2ce15378f185ebc250249326074e21367a16bd44e0119c6b13b349acb6a9d3d0",
+    "shortcuts": [
+        [
+            "simple_live_app.exe",
+            "SimpleLive"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/June6699/dart_simple_live"
+    },
+    "autoupdate": {
+        "url": "https://github.com/June6699/dart_simple_live/releases/download/v$version/SimpleLive-Windows-v$version.zip"
+    }
+}

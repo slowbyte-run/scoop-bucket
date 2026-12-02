@@ -1,10 +1,10 @@
 {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "description": "Cross-platform desktop music player with rich lyric support and wide audio format compatibility",
     "homepage": "https://github.com/SPlayer-Dev/SPlayer-Next",
     "license": "AGPL-3.0-only",
-    "url": "https://github.com/SPlayer-Dev/SPlayer-Next/releases/download/v1.2.0/SPlayer-Next-1.2.0-x64-setup.exe#/dl.7z",
-    "hash": "88ab9d35e90cb75992b98d37a97fe2ed78752ba540b5dba92f474c739bc60a65",
+    "url": "https://github.com/SPlayer-Dev/SPlayer-Next/releases/download/v1.2.1/SPlayer-Next-1.2.1-x64-setup.exe#/dl.7z",
+    "hash": "9bb0a1a0a5604e46143c832353b696416ab29e3bc5497e3b68acf26e6e879927",
     "installer": {
         "script": "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\""
     },
